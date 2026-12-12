@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: stackveil
+      POSTGRES_USER: stackveil
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/docker/.env}
+    volumes:
+      - stackveil-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stackveil -d stackveil"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: Host=db;Port=5432;Database=stackveil;Username=stackveil;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/docker/.env}
+      Cors__AllowedOrigins__0: ${SPA_ORIGIN:-http://localhost:5173}
+      Database__ApplyMigrationsOnStartup: "true"
+      DemoSeed__Enabled: "true"
+      DemoSeed__AdminEmail: ${DEMO_ADMIN_EMAIL:-admin@stackveil.local}
+      DemoSeed__AdminPassword: ${DEMO_ADMIN_PASSWORD:?Set DEMO_ADMIN_PASSWORD in infra/docker/.env}
+      Jwt__Issuer: StackVeil
+      Jwt__Audience: StackVeil.Web
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in infra/docker/.env}
+      Jwt__AccessTokenMinutes: "10"
+      Jwt__RefreshTokenDays: "14"
+      Jwt__RefreshTokenCookieSameSite: Lax
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  stackveil-postgres:

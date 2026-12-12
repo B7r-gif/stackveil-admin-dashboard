@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="src/StackVeil.Domain/StackVeil.Domain.csproj" />
+  <Project Path="src/StackVeil.Application/StackVeil.Application.csproj" />
+  <Project Path="src/StackVeil.Infrastructure/StackVeil.Infrastructure.csproj" />
+  <Project Path="src/StackVeil.API/StackVeil.API.csproj" />
+  <Project Path="tests/StackVeil.Domain.Tests/StackVeil.Domain.Tests.csproj" />
+  <Project Path="tests/StackVeil.Application.Tests/StackVeil.Application.Tests.csproj" />
+  <Project Path="tests/StackVeil.Infrastructure.Tests/StackVeil.Infrastructure.Tests.csproj" />
+  <Project Path="tests/StackVeil.API.Tests/StackVeil.API.Tests.csproj" />
+</Solution>
